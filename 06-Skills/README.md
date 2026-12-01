@@ -12,7 +12,8 @@ are distinct states: evaluating a skill never authorizes installing or running i
 
 - Canonical authored skills live in `.claude/skills/` (see the routing table in `AGENTS.md`).
 - Clone candidate source into a staging folder outside the vault, record the repository URL and
-  commit SHA, and screen it with `scripts/scan_untrusted.py` before reading it in bulk.
-- Score candidates against [[EVALUATION_CHECKLIST]]. Write one evaluation note per candidate in
-  this folder, with a verdict: adopt, adopt-with-modifications, borrow-only, or reject.
+  commit SHA, and screen it before reading it in bulk: with a dedicated skill scanner such as SkillSpector if one is
+  installed, and with `scripts/scan_untrusted.py` for anything that scanner does not cover.
+- Assess candidates against [[EVALUATION_CHECKLIST]]. Write one evaluation note per candidate in
+  this folder, ending in a recommendation: adopt, trial, borrow-only or skip. The owner decides.
 - Use the `skill-import` skill to prepare an adoption or borrowing proposal.

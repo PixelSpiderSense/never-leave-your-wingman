@@ -28,10 +28,10 @@ it through the shared rules in `AGENTS.md`.
 | `09-Lessons/` | Lessons learned |
 | `10-Research/` | Distilled, cited research notes |
 | `11-Daily-Notes/` | Daily activity logs |
-| `12-Templates/` | Note templates: task, daily, PRD, loop spec, approval record, skill-change ledger |
+| `12-Templates/` | Note templates: task, daily, PRD, loop spec, approval record, skill-change ledger, project context files |
 | `13-System-Logs/` | System-level logs |
 | `.claude/` | Shared skills (`skills/`), slash commands (`commands/`) — the canonical copy |
-| `scripts/` | Local helpers: untrusted-input scanner, staged-secret check, inbox status |
+| `scripts/` | Local helpers: untrusted-input scanner, staged-secret check, inbox status and health line, project-context freshness check |
 | `.githooks/` | Pre-commit hook (needs `git config core.hooksPath .githooks` to activate) |
 
 ## How work flows

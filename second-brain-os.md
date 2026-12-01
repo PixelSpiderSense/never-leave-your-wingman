@@ -19,14 +19,14 @@ the graph's anchor. Start here, branch out.
 - [[06-Skills/README|Skill Library]] — curated/evaluated skills + import gate.
 - [[agents-moc|Agents]] — the agent roster, personas, and handoff protocol.
 - [[decisions-moc|Decisions]] — architecture choices and why we made them.
-- [[10-Research/README|Research]] — distilled, cited findings (7 notes).
+- [[10-Research/README|Research]] — distilled, cited findings.
 
 ## Operating system
 - [[AGENTS|AGENTS.md]] — Codex operating instructions for the vault.
 - [[SETUP|SETUP.md]] — vault setup and structure.
 - [[agent-pipeline]] — the named-stage workflow (research → build → verify → commit).
 - [[handoff-protocol]] — cross-agent inbox/outbox handoff format.
-- [[harness-evals]] — eval set proving the /drain + swarm harness works.
+- [[harness-evals]] — eval set for the /drain + swarm harness; its scorecard shows what has actually been run.
 
 ## Workflow assets
 - [[prd]] · [[loop-spec]] · [[task-note]] · [[daily-note]] — templates (`12-Templates/`).

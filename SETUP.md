@@ -13,7 +13,7 @@ Open the cloned vault root as the project folder in Cursor, or start Codex from 
 
 `AGENTS.md` is the shared entry point. It directs the agent to `MAP.md`, the handoff protocol, relevant assignments and the shared skill files. Codex's persona is read by Codex as directed there. Preserve the actual identity of an agent using Cursor.
 
-Keep `.claude/skills/` as the single source for the eight authored skills. The task routing table in `AGENTS.md` tells any agent which complete `SKILL.md` to read with its normal file tools. A skill's script may need an interpreter for the particular task; reading Markdown does not require running that script or installing its dependencies.
+Keep `.claude/skills/` as the single source for the shared skills listed in the task routing table in `AGENTS.md`. That table tells any agent which complete `SKILL.md` to read with its normal file tools. A skill's script may need an interpreter for the particular task; reading Markdown does not require running that script or installing its dependencies.
 
 Current official Cursor documentation describes automatic loading of root `AGENTS.md` and compatibility discovery of `.claude/skills/`. Current Codex documentation describes native repository discovery under `.agents/skills/`; this vault uses the explicit `AGENTS.md` routing table for its existing location. File-based consultation does not promise that these skills appear in Codex's native skill selector.
 
@@ -27,9 +27,9 @@ These are acceptance checks after a loader change or tool upgrade, not setup ste
 
 - Verify the root entry files and all routed skill paths exist in the checkout and in the tracked Git tree. An untracked local file cannot satisfy a fresh-clone requirement.
 - Inspect Codex's assembled prompt using its supported diagnostic when available. Confirm the complete root `AGENTS.md` is present. Check both the ordinary profile and an isolated profile without custom global instructions; do not retain private prompt contents.
-- In a fresh Cursor Agent chat with this vault as the opened root, inspect the applied rule sources for `AGENTS.md` and the skill inventory for the eight project skills. Then use a task-shaped debugging request without naming a skill, and verify that the debugging body is consulted before work proceeds. A model's unsupported claim that it loaded a file is not proof.
+- In a fresh Cursor Agent chat with this vault as the opened root, inspect the applied rule sources for `AGENTS.md` and compare the skill inventory against every skill path in its task routing table. Then use a task-shaped debugging request without naming a skill, and verify that the debugging body is consulted before work proceeds. A model's unsupported claim that it loaded a file is not proof.
 - For Codex, use the same task-shaped request after the routing change and observe the read of `.claude/skills/debugging/SKILL.md`. Its absence from the native selector is not a failure of file-based routing.
-- Record tool version, checkout revision, root, profile conditions, actual observations and remaining limitations. Test a trivial question as well: it should not load all eight skills.
+- Record tool version, checkout revision, root, profile conditions, actual observations and remaining limitations. Test a trivial question as well: it should not load the entire skill library.
 
 The 2026-09-06 audit verified root instruction assembly in Codex CLI 0.153.4 with both current and isolated profiles. Cursor 3.19.7 was installed and the repository layout matched the official convention; live Cursor rule and skill activation remained unverified. Behavior after any proposed routing change requires a new check.
 

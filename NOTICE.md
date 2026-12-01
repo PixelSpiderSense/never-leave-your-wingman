@@ -10,6 +10,7 @@ licensed; their copyright notices are reproduced here as that licence requires.
 | [ECC](https://github.com/affaan-m/everything-claude-code) | (c) 2026 Affaan Mustafa | `07-Prompts/agent-pipeline.md`, `07-Prompts/prompt-defense.md`, `12-Templates/loop-spec.md` |
 | [gstack](https://github.com/garrytan/gstack) | (c) 2026 Garry Tan | `07-Prompts/agent-pipeline.md`, `07-Prompts/prompt-defense.md` |
 | [ralph](https://github.com/snarktank/ralph) | (c) 2026 snarktank | `07-Prompts/agent-pipeline.md`, `12-Templates/prd.md` |
+| [aws-architecture-diagram-skill](https://github.com/vidanov/aws-architecture-diagram-skill) | (c) 2026 Alexey Vidanov | `.claude/skills/illustrator/references/aws/` (copied at `d0f8550`; three files carry local icon-name corrections), technical-diagram rules in `.claude/skills/illustrator/SKILL.md` (re-expressed) |
 
 The coding-behavior principles in `AGENTS.md` and `GLOBAL-AGENTS.md` follow observations by
 Andrej Karpathy as summarized in https://github.com/multica-ai/andrej-karpathy-skills (that

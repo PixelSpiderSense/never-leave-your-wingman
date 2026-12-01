@@ -17,6 +17,7 @@ Never fails a session: errors produce a bounded diagnostic and exit 0.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sys
@@ -26,6 +27,9 @@ from pathlib import Path
 DEFAULT_VAULT = Path(__file__).resolve().parents[1]
 AGENTS = ("ceo", "coder", "reviewer", "scribe", "memory")
 STALE_DAYS = 7
+HEALTH_DAILY_DAYS = 14
+# harness-evals.md records the SHA-1 prefix of each file it tested; a missing prefix means stale evals.
+EVAL_FILES = (".claude/commands/drain.md", "07-Prompts/handoff-protocol.md")
 DATE_RE = re.compile(r"(20\d{2}-\d{2}-\d{2})")
 
 
@@ -76,7 +80,8 @@ def scan(vault: Path, today: date | None = None, notices: list[str] | None = Non
     out = []
     for agent in AGENTS:
         inbox = vault / "05-Agents" / agent / "inbox"
-        if not inbox.is_dir() or inbox.is_symlink() or inbox.is_junction():
+        # Path.is_junction needs Python 3.12; older versions skip the junction check.
+        if not inbox.is_dir() or inbox.is_symlink() or getattr(inbox, "is_junction", lambda: False)():
             print(f"[vault] {agent} inbox unavailable", file=sys.stderr)
             continue
         pending = []
@@ -113,6 +118,40 @@ def render(rows: list[tuple[str, int, int, str]], notices: list[str] | None = No
     return result
 
 
+def health(vault: Path, today: date | None = None) -> list[str]:
+    """Drift signals: rules the vault states but nothing else checks. Empty when all is well."""
+    today = today or date.today()
+    signs = []
+    for note in sorted((vault / "00-Inbox").glob("*.md")):
+        head = note.read_text(encoding="utf-8", errors="replace")[:600]
+        if re.search(r"^priority:\s*P0\b", head, re.M) and re.search(r"^status:\s*open\b", head, re.M):
+            signs.append(f"P0 open {note_date(note, today)}d ({ascii(note.stem)})")
+    for agent in AGENTS:
+        for note in sorted((vault / "05-Agents" / agent / "inbox").glob("*.md")):
+            age = note_date(note, today)
+            if note_status(note) == "in-progress" and age >= STALE_DAYS:
+                signs.append(f"{agent} in-progress {age}d ({ascii(note.stem)})")
+    newest = None
+    for note in (vault / "11-Daily-Notes").glob("20*.md"):
+        try:
+            day = date.fromisoformat(note.stem)
+        except ValueError:
+            continue
+        newest = max(newest or day, day)
+    if newest and (today - newest).days > HEALTH_DAILY_DAYS:
+        signs.append(f"last daily note {(today - newest).days}d ago")
+    evals = vault / "05-Agents" / "harness-evals.md"
+    if evals.is_file():
+        recorded = evals.read_text(encoding="utf-8", errors="replace")
+        for rel in EVAL_FILES:
+            target = vault / rel
+            if target.is_file():
+                digest = hashlib.sha1(target.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:12]
+                if digest not in recorded:
+                    signs.append(f"evals stale: {target.name} changed since the last recorded run")
+    return signs
+
+
 def main() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -127,6 +166,9 @@ def main() -> int:
         line = render(scan(vault, notices=notices), notices)
         if line:
             print(line)
+        signs = health(vault)
+        if signs:
+            print("[vault] Health: " + " | ".join(signs))
     except Exception as exc:  # noqa: BLE001 - a reminder must never break a session
         # Report to stderr rather than vanishing. Swallowing this silently is what made the
         # hook mute for its first run; the session still proceeds because we exit 0.

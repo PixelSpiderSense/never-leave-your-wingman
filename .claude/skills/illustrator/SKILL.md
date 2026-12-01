@@ -1,6 +1,6 @@
 ---
 name: illustrator
-description: Create original hand-drawn illustrations, structured workflow diagrams, and presentation visuals. Use when the user asks for the Ian or Baoyu inspired hand-drawn PPT style, an illustrated process diagram, or invokes illustrator.
+description: Create original hand-drawn illustrations, structured workflow diagrams, technical architecture diagrams (apps, systems and AWS, as draw.io files), and presentation visuals. Use when the user asks for the Ian or Baoyu inspired hand-drawn PPT style, an illustrated process diagram, a system, app or AWS architecture diagram, or invokes illustrator.
 ---
 
 # Illustrator
@@ -19,6 +19,30 @@ For workflow, architecture, sequence, or lifecycle diagrams, first record the no
 
 Choose SVG, editable PowerPoint shapes, or self-contained HTML according to the requested deliverable. Check arrow direction, branch meaning, label accuracy, and source grounding separately from visual polish. Keep output within the user's chosen folder and use third-party marks only after checking their terms for the intended use.
 
+## Technical diagrams
+
+Pick the mode by reader. Hand-drawn explains an idea to people who will not build from it. Technical is for people who will build from, review or audit the diagram. Ask if it is unclear.
+
+- **Facts first.** The node and connection table from Structured diagrams is required, with a source on every row (code path, config file, audit output). Show the table and get the user's confirmation before drawing. Anything unconfirmed is labelled "unverified" on the diagram.
+- **Output.** A `.drawio` file (mxGraphModel XML), plus a `.md` beside it with the numbered flow, each component's purpose and the sources. No secret values on a diagram.
+- **Layout.** Left to right: users and clients on the left, data stores and outside systems on the right. One lane per parallel path. Keep the same gap between neighbours throughout: at least 220 px across and 250 px between lanes. Monitoring and failure paths go below the main flow.
+- **Connectors.** Attached to a shape at both ends. At most one bend; if it needs more, move the shape. Never through an unrelated shape, never on top of another connector. Label only when the flow is not obvious, in one or two words. Solid is the main path, dashed is optional or asynchronous, red dashed is an error path.
+- **Grouping.** A boundary (network, account, server, app) is a container: `container=1;dropTarget=1;`, children name it as `parent`, and their coordinates are relative to it. A connector between two containers has `parent="1"`.
+- **XML.** No comments. Unique ids. Escape `&`, `<`, `>` and quotes. Cells `0` and `1` exist. Every edge has `<mxGeometry relative="1" as="geometry" />`.
+- **Check.** Trace every connector against the rules above. If draw.io is installed, export a PNG and look at it; if not, say the rendering was not checked.
+
+### AWS
+- Use draw.io's built-in `mxgraph.aws4` shapes. Take every icon name from `references/aws/`, loading only the category file needed. Never guess a name: a wrong one renders as a blank square.
+- Renamed services keep their old icon names; the reference files list them.
+- A service with no listed icon gets the generic AWS cloud icon with its name as the label.
+- Service icons are 78 px with a white outline. Group boxes have no fill.
+- Nest groups in this order: AWS Cloud, account, VPC, public or private subnet.
+- Known to render blank or unreliably despite being listed: `vpc_peering`, `peering_connection` (use `peering`), `dynamodb_table`, `dynamodb_stream` (use `dynamodb`), `general_saml_token`, `endpoint`, `kinesis_data_streams`, `msk` (use `managed_streaming_for_kafka`), `iam_identity_center` (use `single_sign_on`). [from the source skill, not tested here]
+
+### Apps and other software
+- Plain rounded boxes labelled with name and technology, such as "API (NestJS)".
+- One question per diagram: the system and what it talks to; the parts inside it (apps, APIs, databases, queues); or one flow in order. Do not mix these levels.
+
 ## Workflow
 
 1. Identify the story, required facts, and target canvas or slide size. Choose raster illustration, SVG, editable PowerPoint elements, or self-contained HTML to suit the requested deliverable.
@@ -27,3 +51,7 @@ Choose SVG, editable PowerPoint shapes, or self-contained HTML according to the 
 4. Render and inspect the actual output at presentation size. Check text coverage, clipping, contrast, arrow direction, and factual labels. Deliver the editable source when one was requested.
 
 The bundled font covers printable Basic Latin, en and em dashes, and the rupee symbol. Treat it as an original display asset, not as evidence that the four reference fonts are licensed for business use.
+
+Technical-diagram rules adapted on 14-11-2026 from vidanov/aws-architecture-diagram-skill (MIT) at d0f8550, re-expressed. Files under `references/aws/` are copied from that repository; three carry
+local icon-name corrections (`aws-icons-analytics-ml.md`, `aws-icons-networking.md`,
+`aws-icons-security.md`).

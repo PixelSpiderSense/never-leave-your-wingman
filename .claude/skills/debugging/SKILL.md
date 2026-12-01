@@ -49,6 +49,10 @@ reporting done:
 ## Rules of thumb
 
 - After two failed fixes, revisit the hypothesis; failure does not prove that the hypothesis is false. Record what each experiment established. Three failed fixes trigger the pipeline's evidence-based reassessment; they do not prove an architectural defect.
+- **Signs of a loop:** the same file edited three times with the error unchanged, a fix chosen
+  only because the last one failed, or a retry or sleep added around an unnamed cause. Stop,
+  write down what you know and what you assumed before the next tool call, and escalate if that
+  changes nothing.
 - **Invariant breakpoints beat stepping.** Instead of walking the code line by line, break
   conditionally on the invariant being violated ("break when total < 0") — let the
   program find the moment for you.

@@ -27,6 +27,9 @@ Mechanical first, judgment last:
 5. **LLM-judge with a pinned rubric** — last resort; the rubric is versioned, and judge
    drift is itself a regression to test for.
 
+A run passes only when its goal check passes. Per-area grades (for example 1–5, each backed by
+a mechanical assertion where possible) explain a result; they never override a failed goal check.
+
 ## Compare behavior and report uncertainty
 
 Compare the current and proposed skill on the same tasks, model settings, tools and initial state. Include a without-skill baseline when measuring added value. Choose repetitions and a practical effect threshold before observing results. Use a statistical method suitable for the metric and pairing; binary outcomes are not automatically a t-test problem. Report sample counts, variation, missing runs, costs and per-case regressions. Small samples can be inconclusive. Calculate incremental utility only for cases with both completed baseline and candidate runs. A missing baseline is unknown, not a failed baseline; disclose the paired denominator. A critical safety failure blocks acceptance even when the aggregate score improves.

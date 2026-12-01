@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 SPEC = importlib.util.spec_from_file_location('inbox_status', Path(__file__).with_name('inbox_status.py'))
 reminder = importlib.util.module_from_spec(SPEC)
@@ -73,6 +73,48 @@ class InboxTests(unittest.TestCase):
         _, out, _ = self.run_main()
         self.assertIn('1 invalid', out)
         self.assertNotIn('/drain', out)
+
+    def test_runs_without_path_is_junction(self):
+        # Python before 3.12 has no Path.is_junction; the reminder must still report.
+        self.note('a.md', 'pending')
+        with patch.object(Path, 'is_junction', new_callable=PropertyMock, side_effect=AttributeError):
+            _, out, err = self.run_main()
+        self.assertIn('1 pending', out)
+        self.assertEqual(err, '')
+
+    def drift_fixture(self):
+        (self.root / '00-Inbox').mkdir()
+        (self.root / '00-Inbox/rotate.md').write_text('---\nstatus: open\npriority: P0\ndate: "2026-09-01"\n---\n', encoding='utf-8')
+        self.note('stuck.md', 'in-progress')
+        (self.root / '11-Daily-Notes').mkdir()
+        (self.root / '11-Daily-Notes/2026-09-01.md').write_text('# day\n', encoding='utf-8')
+        (self.root / '11-Daily-Notes/README.md').write_text('# readme\n', encoding='utf-8')
+        (self.root / '.claude/commands').mkdir(parents=True)
+        (self.root / '.claude/commands/drain.md').write_bytes(b'run\r\n')
+        return self.root / '05-Agents/harness-evals.md'
+
+    def test_health_reports_each_drift_signal(self):
+        self.drift_fixture().write_text('# evals, no hash recorded\n', encoding='utf-8')
+        _, out, err = self.run_main()
+        health = [line for line in out.splitlines() if line.startswith('[vault] Health: ')]
+        self.assertEqual(len(health), 1, out)
+        for expected in ("P0 open", "('rotate')", "coder in-progress", "('stuck')", "last daily note", "evals stale: drain.md"):
+            self.assertIn(expected, health[0])
+        health[0].encode('ascii')
+        self.assertEqual(err, '')
+
+    def test_recorded_hash_silences_eval_signal(self):
+        # sha1 of b'run\n': the CRLF in the fixture file must not change the digest.
+        self.drift_fixture().write_text('tested drain.md at `1151e71905f3`\n', encoding='utf-8')
+        out = self.run_main()[1]
+        self.assertIn('P0 open', out)
+        self.assertNotIn('evals stale', out)
+
+    def test_healthy_vault_has_no_health_line(self):
+        self.drift_fixture().unlink(missing_ok=True)
+        for stale in ('00-Inbox/rotate.md', '05-Agents/coder/inbox/stuck.md', '11-Daily-Notes/2026-09-01.md'):
+            (self.root / stale).unlink()
+        self.assertEqual(self.run_main(), (0, '', ''))
 
     def test_quoted_status_with_comment(self):
         self.note('quoted.md', '"pending" # reviewed header')

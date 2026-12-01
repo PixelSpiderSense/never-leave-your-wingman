@@ -12,6 +12,18 @@ failures are verifier failures. Design the exit before the engine.
 
 Choose a verifiable completion condition before iterating. Tests, inventory reconciliation and a pinned judgment rubric are valid mechanisms. An unchanged artifact is completion only if fixed-point convergence was explicitly selected; otherwise it is a no-progress signal. Tool errors are unresolved checks, not empty results.
 
+## Baseline, criteria and order
+
+- Before the first iteration, record which checks already fail. An iteration passes when no new
+  failure appears. Never re-record the baseline to get past a gate; if the verifier cannot run,
+  report a blocker.
+- If evidence shows a completion criterion is wrong, replace it in a record that keeps the
+  original text, the reason and the evidence. Never edit it silently.
+- Order work by risk: architecture and unknowns first, routine work and polish last, so failures
+  surface early.
+- On resume, report any unfinished earlier run and its age. Do not infer "done" from branch or
+  PR state.
+
 ## Loop spec — bounded execution example
 
 Write this before the first iteration:
@@ -28,7 +40,7 @@ ESCALATE:    <the condition that stops the loop and asks the user>
 
 ## Bounded execution
 
-Before automated retries, record an attempt limit, total time or cost ceiling, retry classification, cancellation behavior and escalation condition. Budget all model calls, including planning, synthesis and verification. Retry only when the next attempt changes a relevant condition or the failure is classified as transient.
+Before automated retries, record an attempt limit, total time or cost ceiling, retry classification, cancellation behavior and escalation condition. Budget all model calls, including planning, synthesis and verification. Retry only when the next attempt changes a relevant condition or the failure is classified as transient. A bound caps the damage; changing a condition makes the next attempt smarter. A loop needs both.
 
 ## Open-ended investigation
 

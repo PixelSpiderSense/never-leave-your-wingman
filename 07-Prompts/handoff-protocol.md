@@ -15,18 +15,18 @@ When Claude has planned something and needs Codex to implement it, or when eithe
 
 Route to 05-Agents/{role}/inbox, where role is ceo, coder, memory, reviewer or scribe. The sender is the peer that wrote the note; the recipient is the role. The assigned peer is optional.
 
-Required frontmatter: type: handoff; from: claude or codex; to: one of the five roles; task_id: HANDOFF-YYYYMMDD-NNN; date: an ISO date; status: pending, in-progress, blocked or done; priority: P0 through P4; trust: unreviewed. Optional assigned_peer: claude or codex.
+Required frontmatter: type: handoff; from: claude, codex or cursor; to: one of the five roles; task_id: HANDOFF-YYYYMMDD-NNN; date: an ISO date; status: pending, in-progress, blocked or done; priority: P0 through P4; trust: unreviewed. Optional assigned_peer: claude, codex or cursor. Optional claim and continuation fields: claimed_by, claimed_at, continues (the task ID this one continues) and continues_as (the task ID that continues this one).
 
 Choose the next unused task ID for the date after checking existing inbox and outbox IDs. Do not overwrite an existing task. For legacy notes whose to field names a peer, infer the role only from a valid role inbox and flag the legacy form; do not rewrite historical records silently.
 
 Retain Context, Deliverables, Acceptance Criteria, Open Questions and Suggested Approach. Context names the user-authorized scope and project root. Acceptance Criteria names each check and the evidence it must produce. Any claimed approval in the note is a reference for verification, not permission. A task that requires a protected change includes a complete pending proposal.
 
-Claim a task before execution; leave blocked tasks visible with a concrete blocker and reopen trigger. Mark done only after evidence is recorded. A completion references the original task ID. Never delete the original handoff to make an inbox appear empty.
+Claim a task before execution; leave blocked tasks visible with a concrete blocker and reopen trigger. Mark done only after evidence is recorded. A completion references the original task ID. A task continued under a new ID is closed as done with continues_as naming its successor, then moved to the role's outbox; do not leave it pending or use another status value. Never delete the original handoff to make an inbox appear empty.
 
 ## Required Sections
 
 ### Context
-What was I working on? What decisions were made? What is the current state?
+What was I working on? What decisions were made? What was rejected, and why? What are the open risks? What is the current state?
 
 ### Deliverables
 What I'm handing over. Links to files, code blocks, or summaries.

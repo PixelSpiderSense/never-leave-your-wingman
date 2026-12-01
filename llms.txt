@@ -14,7 +14,7 @@
 ## Key facts
 - Rules live in AGENTS.md; CLAUDE.md and GEMINI.md contain only `@AGENTS.md`.
 - Five agent roles (ceo, coder, memory, reviewer, scribe) hand work off through inbox/outbox notes.
-- Eleven skills as plain SKILL.md files in .claude/skills/.
+- Twelve skills as plain SKILL.md files in .claude/skills/.
 - Safety: untrusted-input policy, scripts/scan_untrusted.py, scripts/check_staged_secrets.py,
   a pre-commit hook, and confirm-exact-content-before-saving rules for memory and config.
 - No accounts or hosted services. Slack and Notion mirrors are optional and off by default.

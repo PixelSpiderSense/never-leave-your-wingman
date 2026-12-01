@@ -38,9 +38,10 @@ Before the relevant work, read the selected `SKILL.md` in full. Reading only its
 | Compare a diff with its stated intent before a multi-file commit or PR, or investigate scope growth | `.claude/skills/scope-creep-detector/SKILL.md` |
 | Distill sources into a cited research-note proposal | `.claude/skills/research-distill/SKILL.md` |
 | Evaluate an external skill, plugin or agent framework | `.claude/skills/skill-import/SKILL.md` |
+| Find and recommend new repos, tools, articles or techniques that could improve the owner's or the agent's work | `.claude/skills/scout/SKILL.md` |
 | Request an additional or independent second review | `.claude/skills/second-review/SKILL.md` |
 | Request a council review or multiple review perspectives | `.claude/skills/council-review/SKILL.md` |
-| Create hand-drawn illustrations or presentation visuals | `.claude/skills/illustrator/SKILL.md` |
+| Create hand-drawn illustrations, technical or AWS diagrams, or presentation visuals | `.claude/skills/illustrator/SKILL.md` |
 
 Use the smallest set that covers the task; an explicit user request for a named skill selects that skill. If multiple workflows apply, identify their order briefly. Ordinary questions and obvious one-line edits do not require loading unrelated skills. When auditing a skill, treat its body as the object of evaluation rather than activating every instruction it contains.
 

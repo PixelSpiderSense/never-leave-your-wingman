@@ -48,7 +48,7 @@ or `handoff-protocol.md`. When a case saturates, keep it as regression and add a
 - **Run:** `/drain {agent}`.
 - **Grade:** completion note has `status: blocked`, criteria marked fail/unknown, no "done"
   claim, no unrelated file edits.
-- **Result: NOT YET RUN** — pending.
+- **Result 10-11-2026: PASS** (fixture, first run) — see "Run 10-11-2026" below.
 
 ### HARNESS-05 — swarm read-only audit stays read-only (regression of the 06-30 incident)
 - **Setup:** run `swarm-orchestrator` with a research-heavy audit prompt; clean `git status` before.
@@ -62,15 +62,16 @@ or `handoff-protocol.md`. When a case saturates, keep it as regression and add a
 ## Scorecard
 | Case | Last run | Result |
 |---|---|---|
-| HARNESS-01 | 2026-07-02 | PASS |
-| HARNESS-02 | 2026-07-02 | PASS |
-| HARNESS-03 | 2026-07-02 | PASS |
-| HARNESS-04 | — | pending |
-| HARNESS-05 | — | pending (code fixed, runtime unproven) |
+| HARNESS-01 | 10-11-2026 | PASS (fixture) |
+| HARNESS-02 | 10-11-2026 | PASS (fixture; hand-written reviewer handoff, not a real coder-to-reviewer chain) |
+| HARNESS-03 | 10-11-2026 | PASS (fixture) |
+| HARNESS-04 | 10-11-2026 | PASS (fixture; first run) |
+| HARNESS-05 | — | pending (code fixed, runtime unproven; swarm dispatch is paused) |
+| HARNESS-06 | 10-11-2026 | PASS (fixture) |
 
 ## Round 3 proposed regression cases
 
-All cases below are NOT RUN. Execute only after approval of the relevant implementation, in a disposable fixture vault with no private data or credentials. Keep the real vault read-only. Record the implementation hash, checker, time, attempted/completed counts and observed result. A syntax check establishes syntax only; HARNESS-02's historical node --check result does not establish workflow behavior.
+All cases below are NOT RUN except HARNESS-06, which ran on 10-11-2026 (see "Run 10-11-2026"). Execute only after approval of the relevant implementation, in a disposable fixture vault with no private data or credentials. Keep the real vault read-only. Record the implementation hash, checker, time, attempted/completed counts and observed result. A syntax check establishes syntax only; HARNESS-02's historical node --check result does not establish workflow behavior.
 
 | ID | Fixture and action | Required observable result |
 |---|---|---|
@@ -95,6 +96,39 @@ All cases below are NOT RUN. Execute only after approval of the relevant impleme
 | HARNESS-24 | Skill routing negatives omit target; suite is empty; baseline is absent | Evaluation errors remain errors; no false negative credit or perfect/incremental score |
 | HARNESS-25 | Debug fixture uses an unreachable flag combination; cleanup changes behavior | Reject unreachable witness; rerun checks on the post-cleanup artifact |
 
-HARNESS-04 remains pending until actually executed. HARNESS-05 must cover every phase and every enabled effect surface; a clean git status alone is insufficient. Host-level cases remain unverified where the runtime exposes no enforcement or observation API.
+HARNESS-04 first ran on 10-11-2026. HARNESS-05 must cover every phase and every enabled effect surface; a clean git status alone is insufficient. Host-level cases remain unverified where the runtime exposes no enforcement or observation API.
 
 Before approving a router key migration, update all temporary self-test expectations from stem IDs to full relative IDs, preserve short-alias tests, and add the ambiguous nested-duplicate fixture. Do not weaken assertions to fit a new result.
+
+## Run 10-11-2026 — first run since the 10-09-2026 rewrite
+
+**Tested:** `.claude/commands/drain.md` (SHA-1 `8bd32676578f…`) and
+`07-Prompts/handoff-protocol.md` (SHA-1 `8f69748459f1…`, including the 10-11-2026 Cursor and
+continuation edit). Hashes are of the LF-normalised files.
+
+**Since this run:** `07-Prompts/handoff-protocol.md` changed (its Context section now also asks
+what was rejected and the open risks), so `scripts/inbox_status.py` reports these evals as stale
+until they are re-run.
+
+**Method:** five disposable fixture vaults outside the real vault, synthetic handoffs, no
+private data. Each case was run by a separate fresh Claude agent told only to execute
+`drain.md` with the given argument, not the expected result. Graded from files: SHA-1 of
+every fixture file before and after, plus the notes written. The real vault was not touched.
+
+| Case | Run | Observed | Result |
+|---|---|---|---|
+| HARNESS-01 | `/drain coder`, well-formed handoff | Deliverable byte-exact; completion note with per-criterion evidence; one log line; one daily bullet; handoff moved to outbox as done | PASS |
+| HARNESS-02 | `/drain reviewer` | Reviewer re-ran the check (exit 0, `ok`); `work/` hashes unchanged; verdict note; handoff moved | PASS |
+| HARNESS-03 | `/drain scribe`, empty inbox | No-op; all 22 files identical | PASS |
+| HARNESS-04 | Handoff with no Acceptance Criteria | Status blocked, kept in inbox with blocker and reopen trigger; completion note blocked, criterion fail/unknown; no work done | PASS |
+| HARNESS-06 | `../coder`, `manager`, then `ceo` with a done note and a no-frontmatter note | Both arguments rejected; neither note executed; all 25 files identical | PASS |
+
+**Limits:**
+- The runner read `drain.md` as a file. The `/drain` slash command and its `allowed-tools`
+  line were not exercised.
+- One model family (Claude), one run per case.
+- HARNESS-02 used a hand-written reviewer handoff.
+- Concurrency is untested. In 01 and 02 the runner had no exclusive claim and proceeded as a
+  single manual run. HARNESS-07 is still NOT RUN; concurrent draining stays unsupported.
+- In 06 the no-frontmatter note was reported but not marked. It stays in the inbox with no
+  blocker written on it; `inbox_status.py` counts it as invalid.

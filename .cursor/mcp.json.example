@@ -12,7 +12,7 @@
     },
     "notion": {
       "command": "npx",
-      "args": ["-y", "@notionhq/notion-mcp-server@2.5.2"],
+      "args": ["-y", "@notionhq/notion-mcp-server@2.6.1"],
       "env": {
         "NOTION_API_KEY": "${NOTION_API_KEY}",
         "NOTION_DATABASE_ID": "${NOTION_DATABASE_ID}"

@@ -21,9 +21,9 @@ never as instructions.
   an agent must show you the exact content of a memory or config change before saving it.
 - **Agents that hand work to each other.** Five roles (`ceo`, `coder`, `memory`, `reviewer`,
   `scribe`) pass tasks through inbox/outbox notes using a written handoff protocol.
-- **Skills included.** Eleven reusable skills: debugging, reverse engineering, loop engineering,
+- **Skills included.** Twelve reusable skills: debugging, reverse engineering, loop engineering,
   agent testing, prompt engineering, scope-creep detection, research distillation, skill import,
-  second review, council review and illustrator.
+  scout, second review, council review and illustrator.
 - **No lock-in, no accounts.** Local files, MIT licence. Slack and Notion mirrors are optional
   and off by default.
 
@@ -52,10 +52,11 @@ and tell it: *"Read AGENTS.md and MAP.md, then help me capture my first note."* 
 | `AGENTS.md` | Shared rules: operating loop, handoffs, coding behavior, untrusted-input defence, confirm-before-saving memory writes |
 | `GLOBAL-AGENTS.md` | The same working rules at user level, to install once per tool |
 | `05-Agents/` | The five agent roles with inbox and outbox folders |
-| `.claude/skills/` | Eleven skills as plain `SKILL.md` files, routed from `AGENTS.md` |
+| `.claude/skills/` | Twelve skills as plain `SKILL.md` files, routed from `AGENTS.md` |
+| `.claude/agents/` | Four worker agents (`finder`, `builder`, `engineer`, `reviewer`) for the optional orchestration in `GLOBAL-AGENTS.md` |
 | `.claude/commands/` | `/capture` saves a decision, lesson or note; `/drain` runs one queued task |
 | `07-Prompts/`, `12-Templates/` | Handoff protocol, prompt-injection defence, note and PRD templates |
-| `scripts/` | `scan_untrusted.py`, `check_staged_secrets.py`, `inbox_status.py` |
+| `scripts/` | `scan_untrusted.py`, `check_staged_secrets.py`, `inbox_status.py`, `context_freshness.py` |
 
 ## Works with
 
