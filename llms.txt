@@ -8,13 +8,15 @@
 ## Docs
 - [README](https://github.com/PixelSpiderSense/never-leave-your-wingman/blob/master/README.md): what it is, quick start, FAQ
 - [AGENTS.md](https://github.com/PixelSpiderSense/never-leave-your-wingman/blob/master/AGENTS.md): the shared rules every agent reads
-- [GLOBAL-AGENTS.md](https://github.com/PixelSpiderSense/never-leave-your-wingman/blob/master/GLOBAL-AGENTS.md): the same rules at user level
+- [.claude/global/CLAUDE.md](https://github.com/PixelSpiderSense/never-leave-your-wingman/blob/master/.claude/global/CLAUDE.md): the same rules at user level, installed by the setup scripts
 - [SETUP.md](https://github.com/PixelSpiderSense/never-leave-your-wingman/blob/master/SETUP.md): how each tool loads the rules
 
 ## Key facts
 - Rules live in AGENTS.md; CLAUDE.md and GEMINI.md contain only `@AGENTS.md`.
 - Five agent roles (ceo, coder, memory, reviewer, scribe) hand work off through inbox/outbox notes.
-- Twelve skills as plain SKILL.md files in .claude/skills/.
+- Twenty-three skills as plain SKILL.md files: 10 in .claude/skills/ and 13 user-level in .claude/global/skills/.
+- Eight worker and research agents in .claude/global/agents/ (builder, engineer, finder, reviewer, web-search-agent, python-static-reviewer, supabase-rls-auditor, workers-reviewer).
+- One-command setup: scripts/setup-new-machine.ps1 (Windows) or scripts/setup-new-machine.sh (macOS/Linux) install the global rules, settings, commands, skills and agents; it shows a diff before replacing anything.
 - Safety: untrusted-input policy, scripts/scan_untrusted.py, scripts/check_staged_secrets.py,
   a pre-commit hook, and confirm-exact-content-before-saving rules for memory and config.
 - No accounts or hosted services. Slack and Notion mirrors are optional and off by default.

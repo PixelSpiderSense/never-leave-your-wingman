@@ -27,7 +27,7 @@ Use the following initial positive and negative cases. Keep every available skil
 | agent-testing | Compare an agent change against a frozen baseline | Run a deterministic formatter on one file |
 | prompt-engineering | Revise a prompt and test its output contract | Edit ordinary report prose |
 | scope-creep-detector | Review all tracked and untracked changes against the stated task | Summarize a clean repository with no change review requested |
-| research-distill | Turn screened source evidence into a cited proposal | Apply a fully approved local typo correction |
+| research | Build a cited multi-item research dataset from screened sources | Apply a fully approved local typo correction |
 | skill-import | Evaluate a candidate skill and its activation risks | Use an already approved local skill on its normal task |
 
 These are seed cases, not measured results. Add realistic paraphrases and near-neighbor tasks before grading routing. Unknown labels and malformed responses are errors, not correct negatives.

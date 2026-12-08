@@ -7,7 +7,7 @@ created: "2026-06-24"
 
 # Working in this vault
 
-Open the cloned vault root as the project folder in Cursor, or start Codex from that root. The tools must already be installed and authenticated, and their normal workspace trust requirements still apply. The repository provides the project instructions and shared skill content; there is no vault-specific installation, persona-pasting or global skill-copy step for these two tools.
+Open the cloned vault root as the project folder in Cursor, or start Codex from that root. The tools must already be installed and authenticated, and their normal workspace trust requirements still apply. The repository provides the project instructions and shared skill content; there is no vault-specific installation or persona-pasting step for these two tools. The optional setup scripts (`scripts/setup-new-machine.ps1` on Windows, `scripts/setup-new-machine.sh` on macOS/Linux; clone to `~/SecondBrain` first) install the user-level files for Claude Code and Codex: the global rules from `.claude/global/CLAUDE.md`, `HARNESS.md`, commands, skills and agents, and a starter `settings.json` only if none exists. They show a diff and ask before replacing a file that differs.
 
 ## Project instructions and skills
 
@@ -50,7 +50,7 @@ The following are not prerequisites for Cursor or Codex to consult the vault:
 - Obsidian QuickAdd: an optional Inbox Task capture can create `00-Inbox/{{DATE:YYYYMMDD-HHmmss}}-{{VALUE}}.md` from `12-Templates/task-note.md`.
 - Obsidian Git: configure backup behavior only after the user explicitly chooses it. Do not assume automatic commits or remote synchronization are authorized.
 - Slack and Notion: the example configuration files document optional mirrors. File-based work succeeds without connected accounts or credentials.
-- Claude Code commands: canonical project copies live under `.claude/commands/`. A user-level copy is an optional convenience for other projects, not a requirement for this vault or a bootstrap mechanism for Cursor or Codex.
+- Claude Code commands: canonical project copies live under `.claude/commands/`. The setup script installs a user-level copy, an optional convenience for other projects, not a requirement for this vault or a bootstrap mechanism for Cursor or Codex.
 - Claude Desktop project instructions: manual persona setup belongs to that separate product workflow; it is not a prerequisite for the tools above.
 
 Use an available interpreter for scripts and report missing prerequisites for the specific operation. Do not assume another machine's Python alias or home directory.

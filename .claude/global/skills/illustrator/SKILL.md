@@ -1,6 +1,6 @@
 ---
 name: illustrator
-description: Create original hand-drawn illustrations, structured workflow diagrams, technical architecture diagrams (apps, systems and AWS, as draw.io files), and presentation visuals. Use when the user asks for the Ian or Baoyu inspired hand-drawn PPT style, an illustrated process diagram, a system, app or AWS architecture diagram, or invokes illustrator.
+description: Create original hand-drawn illustrations, structured workflow diagrams, technical architecture diagrams (apps, systems and AWS, as draw.io files), live walkthrough pages, and presentation visuals. Use when the user asks for the Ian or Baoyu inspired hand-drawn PPT style, an illustrated process diagram, a system, app or AWS architecture diagram, or invokes illustrator.
 ---
 
 # Illustrator
@@ -42,6 +42,22 @@ Pick the mode by reader. Hand-drawn explains an idea to people who will not buil
 ### Apps and other software
 - Plain rounded boxes labelled with name and technology, such as "API (NestJS)".
 - One question per diagram: the system and what it talks to; the parts inside it (apps, APIs, databases, queues); or one flow in order. Do not mix these levels.
+
+## Live walkthrough
+
+For a reader who wants to understand how something runs, make a live page: one self-contained HTML file with moving traces, a step-by-step walk-through, chapters, click-to-explore, a legend that filters, four styles, light and dark. Offer it beside a draw.io diagram; make it when asked.
+
+- **Pick the kind by the reader's question.** `references/diagram-templates.md` maps questions to kinds: flow (what runs where, what talks to what, how data moves), lifecycle (what states it can be in), tables (how it is stored), waterfall (where the time went), and `--compare` (what changed).
+- **Facts first.** Same rule as Technical diagrams: a source on every box and step. A source proves only what is visible at that place. Anything not confirmed says "unverified". Numbers carry `evidence`: measured or illustrative; never present an estimate as measured.
+- **Write the spec, not coordinates.** Fields are in `references/live-spec.md`. Give boxes a `col` and `row` (or `stage`, or `lane`); the builder sizes, routes and labels. Hand-place with `pos` only for network diagrams with nested frames.
+- **Words.** About four words on a box, one or two on a line. A step is something that happens, titled after the box it is about. Open with `answer`: one sentence, then at most four reasons.
+- **Build.** `python scripts/build_live.py <spec>.json <out>.html`. Errors stop the build and keep the previous page. Keep the spec beside the page.
+- **Repair.** Fix in this order: ids, overlaps, lines through boxes, crossings, labels. Move a label or the boxes before shortening it; never delete a label to fix spacing. After two tries at the same warning, stop and report it.
+- **Check.** Open the page (a headless Chrome screenshot is enough) with one step selected. Report separately what the builder checked, what you looked at, and what was not checked.
+- **Report.** Link first, then one line. Say what changes how it should be read: parts left out, illustrative values, unverified facts, warnings left in.
+- No secrets on the page. It makes no network calls.
+
+Ideas borrowed on 16-11-2026 from tt-a1i/archify (Apache-2.0) at a7ed6fd after a full read. Written from scratch; no archify code, text or assets copied.
 
 ## Workflow
 

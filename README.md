@@ -21,9 +21,11 @@ never as instructions.
   an agent must show you the exact content of a memory or config change before saving it.
 - **Agents that hand work to each other.** Five roles (`ceo`, `coder`, `memory`, `reviewer`,
   `scribe`) pass tasks through inbox/outbox notes using a written handoff protocol.
-- **Skills included.** Twelve reusable skills: debugging, reverse engineering, loop engineering,
-  agent testing, prompt engineering, scope-creep detection, research distillation, skill import,
-  scout, second review, council review and illustrator.
+- **Skills included.** Twenty-three reusable skills. Ten vault skills: debugging, reverse
+  engineering, loop engineering, agent testing, prompt engineering, scope-creep detection, skill
+  import, scout, second review and council review. Thirteen user-level skills: grilling, tdd,
+  prompt-architect, illustrator, a five-skill structured-research set, and reviewers for Python,
+  Excel VBA, Cloudflare Workers and Supabase RLS.
 - **No lock-in, no accounts.** Local files, MIT licence. Slack and Notion mirrors are optional
   and off by default.
 
@@ -32,10 +34,17 @@ never as instructions.
 For developers, in a terminal:
 
 ```bash
-git clone https://github.com/PixelSpiderSense/never-leave-your-wingman.git "Second Brain"
-cd "Second Brain"
-git config core.hooksPath .githooks
+git clone https://github.com/PixelSpiderSense/never-leave-your-wingman.git ~/SecondBrain
+cd ~/SecondBrain
+bash scripts/setup-new-machine.sh
 ```
+
+On Windows, run `powershell -ExecutionPolicy Bypass -File scripts\setup-new-machine.ps1` instead.
+The clone location is fixed at `~/SecondBrain`; the installer warns if the checkout is elsewhere.
+The installer puts the global rules, skills, agents, commands and `HARNESS.md` in `~/.claude`
+(and the rules in `~/.codex` if Codex is installed) and sets the pre-commit hook. It shows a diff
+and asks before replacing a file that differs, and it only seeds `settings.json` if none exists.
+Safe to re-run.
 
 Open the folder in Claude Code, Cursor, Codex or Gemini CLI. The agent reads `AGENTS.md`
 automatically (Claude Code and Gemini CLI through the one-line `CLAUDE.md` / `GEMINI.md` import).
@@ -50,13 +59,14 @@ and tell it: *"Read AGENTS.md and MAP.md, then help me capture my first note."* 
 | Path | Purpose |
 |---|---|
 | `AGENTS.md` | Shared rules: operating loop, handoffs, coding behavior, untrusted-input defence, confirm-before-saving memory writes |
-| `GLOBAL-AGENTS.md` | The same working rules at user level, to install once per tool |
+| `.claude/global/` | User-level setup the installer copies to `~/.claude`: `CLAUDE.md` (the same working rules at user level), `HARNESS.md` (why each piece exists) and a `settings.json` template |
 | `05-Agents/` | The five agent roles with inbox and outbox folders |
-| `.claude/skills/` | Twelve skills as plain `SKILL.md` files, routed from `AGENTS.md` |
-| `.claude/agents/` | Four worker agents (`finder`, `builder`, `engineer`, `reviewer`) for the optional orchestration in `GLOBAL-AGENTS.md` |
+| `.claude/skills/` | Ten vault skills as plain `SKILL.md` files, routed from `AGENTS.md`: agent-testing, council-review, debugging, loop-engineering, prompt-engineering, reverse-engineering, scope-creep-detector, scout, second-review, skill-import |
+| `.claude/global/skills/` | Thirteen user-level skills, also routed from `AGENTS.md`: grilling, tdd, prompt-architect, illustrator, research, research-add-fields, research-add-items, research-deep, research-report, python-static-review, vba-review-and-safety, workers-review, supabase-rls-audit |
+| `.claude/global/agents/` | Eight agents: `builder`, `engineer`, `finder`, `reviewer` (the optional orchestration workers), `web-search-agent`, `python-static-reviewer`, `supabase-rls-auditor`, `workers-reviewer` |
 | `.claude/commands/` | `/capture` saves a decision, lesson or note; `/drain` runs one queued task |
 | `07-Prompts/`, `12-Templates/` | Handoff protocol, prompt-injection defence, note and PRD templates |
-| `scripts/` | `scan_untrusted.py`, `check_staged_secrets.py`, `inbox_status.py`, `context_freshness.py` |
+| `scripts/` | `setup-new-machine.ps1` and `setup-new-machine.sh` (installers), `scan_untrusted.py`, `check_staged_secrets.py`, `inbox_status.py`, `context_freshness.py` |
 
 ## Works with
 
@@ -68,7 +78,7 @@ and tell it: *"Read AGENTS.md and MAP.md, then help me capture my first note."* 
 | Gemini CLI | `GEMINI.md` imports `AGENTS.md` |
 | Anything else | Point it at `AGENTS.md`, or paste or reference that file in its instructions |
 
-Skills are plain Markdown in `.claude/skills/<name>/SKILL.md`. The routing table in `AGENTS.md`
+Skills are plain Markdown in `.claude/skills/<name>/SKILL.md` and `.claude/global/skills/<name>/SKILL.md`. The routing table in `AGENTS.md`
 tells any tool which one to read, so tools that don't discover `.claude/` still use them.
 These loading behaviours follow each tool's documented conventions and have not all been tested.
 
@@ -89,7 +99,8 @@ line, `@AGENTS.md`, that imports it. Gemini CLI works the same way with `GEMINI.
 ### How do I use one set of rules in Claude Code, Cursor and Codex?
 
 Keep the rules in `AGENTS.md`, add a `CLAUDE.md` that imports it, and (optionally) install
-`GLOBAL-AGENTS.md` into each tool's user-level file. The "Works with" table above shows where
+`.claude/global/CLAUDE.md` into each tool's user-level file; the setup script does this for
+Claude Code and Codex. The "Works with" table above shows where
 each tool looks.
 
 ### How do I protect an AI agent from prompt injection in repos I clone?
@@ -120,13 +131,19 @@ any public fork: add private folders to `.gitignore` or keep your vault in a pri
 `SETUP.md` explains how each tool picks up the rules and the compatibility checks to run.
 Copy `.mcp.json.example` to `.mcp.json` only if you want the optional Slack/Notion mirrors.
 
-## Global install (optional)
+## Global install
 
-`GLOBAL-AGENTS.md` carries your personal working rules (coding behavior, protected writes,
-untrusted-input defence) so every AI follows them in every project, not just in this vault.
-Copy its content into your tool's user-level file (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
-`~/.gemini/GEMINI.md`, or Cursor's User Rules) and replace `<VAULT_PATH>` with your clone's
-absolute path. Inside the vault, `AGENTS.md` takes precedence.
+`.claude/global/CLAUDE.md` carries your personal working rules (coding behavior, protected writes,
+untrusted-input defence) so every AI follows them in every project, not just in this vault. The
+setup script installs it as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. For Gemini CLI
+(`~/.gemini/GEMINI.md`) or Cursor (Settings, Rules, User Rules), copy its content by hand. Inside
+the vault, `AGENTS.md` takes precedence.
+
+## Optional plugins
+
+The author also uses ponytail (github.com/DietrichGebert/ponytail), the Codex plugin
+(github.com/openai/codex-plugin-cc), and security-guidance and 42crunch-api-security-testing from
+anthropics/claude-plugins-official. The `settings.json` template does not install them.
 
 ## Safety notes
 

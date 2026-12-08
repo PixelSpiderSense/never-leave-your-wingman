@@ -1,0 +1,80 @@
+{
+  "cleanupPeriodDays": 365,
+  "permissions": {
+    "defaultMode": "plan",
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Edit(//**/.claude/**)",
+      "Edit(//**/AGENTS.md)",
+      "Edit(//**/CLAUDE.md)",
+      "Edit(//**/memory/**)",
+      "Edit(~/SecondBrain/08-Decisions/**)",
+      "Edit(~/SecondBrain/09-Lessons/**)",
+      "Edit(~/SecondBrain/10-Research/**)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(sudo *)",
+      "Bash(mkfs *)",
+      "Bash(dd *)",
+      "Bash(wget *|bash*)",
+      "Bash(wget *| bash*)",
+      "Bash(git push --force*)",
+      "Bash(git push *--force*)",
+      "Bash(git reset --hard*)",
+      "Edit(~/.bashrc)",
+      "Edit(~/.zshrc)",
+      "Edit(~/.ssh/**)",
+      "Edit(~/Documents/PowerShell/**)",
+      "Edit(~/Documents/WindowsPowerShell/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/AppData/Roaming/GitHub CLI/**)",
+      "Read(~/.git-credentials)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.kube/**)",
+      "Read(~/.npmrc)",
+      "Read(~/.npm/**)",
+      "Read(~/.pypirc)",
+      "Read(~/.gem/credentials)",
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/AppData/Roaming/Electrum/**)",
+      "Read(~/AppData/Roaming/Exodus/**)",
+      "Read(~/AppData/Roaming/atomic/**)",
+      "Read(~/AppData/Local/Coinomi/**)",
+      "Read(~/Library/Keychains/**)",
+      "Read(~/.electrum/**)",
+      "Read(~/Library/Application Support/Exodus/**)",
+      "Read(~/Library/Application Support/atomic/**)"
+    ]
+  },
+  "enableAllProjectMcpServers": false,
+  "model": "opus",
+  "effortLevel": "medium",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "__PYTHON__ \"__SECONDBRAIN_VAULT__/scripts/inbox_status.py\"",
+            "timeout": 5,
+            "statusMessage": "Checking vault agent inboxes..."
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "DISABLE_TELEMETRY": "1"
+  },
+  "autoCompactThreshold": 0.8
+}

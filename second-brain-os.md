@@ -26,7 +26,7 @@ the graph's anchor. Start here, branch out.
 - [[SETUP|SETUP.md]] — vault setup and structure.
 - [[agent-pipeline]] — the named-stage workflow (research → build → verify → commit).
 - [[handoff-protocol]] — cross-agent inbox/outbox handoff format.
-- [[harness-evals]] — eval set for the /drain + swarm harness; its scorecard shows what has actually been run.
+- [[harness-evals]] — eval set for the /drain harness; its scorecard shows what has actually been run.
 
 ## Workflow assets
 - [[prd]] · [[loop-spec]] · [[task-note]] · [[daily-note]] — templates (`12-Templates/`).

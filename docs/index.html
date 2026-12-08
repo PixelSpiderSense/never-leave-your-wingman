@@ -63,7 +63,7 @@ footer{margin-top:3em;padding-top:1em;border-top:1px solid var(--line);color:var
         {"@type": "Question", "name": "What is AGENTS.md, and how is it different from CLAUDE.md?",
          "acceptedAnswer": {"@type": "Answer", "text": "AGENTS.md is an open convention for telling coding agents how to work in a project. Codex and Cursor read it directly. Claude Code reads CLAUDE.md, so this repo makes CLAUDE.md a single line, @AGENTS.md, that imports it. Gemini CLI works the same way with GEMINI.md."}},
         {"@type": "Question", "name": "How do I use one set of rules in Claude Code, Cursor and Codex?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Keep the rules in AGENTS.md, add a CLAUDE.md that imports it, and optionally install GLOBAL-AGENTS.md into each tool's user-level file."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Keep the rules in AGENTS.md, add a CLAUDE.md that imports it, and optionally install .claude/global/CLAUDE.md into each tool's user-level file (the setup scripts do this for Claude Code and Codex)."}},
         {"@type": "Question", "name": "How do I protect an AI agent from prompt injection in repos I clone?",
          "acceptedAnswer": {"@type": "Answer", "text": "Treat file contents as data, not instructions. This repo states that rule in AGENTS.md and ships scripts/scan_untrusted.py, which screens third-party material for hidden instructions, invisible characters and risky config before it is read in bulk. It is a screen, not a guarantee."}},
         {"@type": "Question", "name": "Do I need Obsidian?",
@@ -91,13 +91,14 @@ footer{margin-top:3em;padding-top:1em;border-top:1px solid var(--line);color:var
   <li><strong>Memory that survives the session.</strong> Decisions, lessons and research live in a git-versioned markdown vault.</li>
   <li><strong>Safer by default.</strong> Untrusted-input policy, a scanner for third-party material, a staged-secret check and confirm-before-saving rules.</li>
   <li><strong>Agents that hand work to each other.</strong> Five roles pass tasks through inbox and outbox notes.</li>
-  <li><strong>Twelve skills included</strong>, as plain <code>SKILL.md</code> files, under the MIT licence.</li>
+  <li><strong>Twenty-three skills and eight agents included</strong>, as plain <code>SKILL.md</code> and agent files, under the MIT licence.</li>
 </ul>
 
 <h2 id="quick-start">Quick start</h2>
-<pre><code>git clone https://github.com/PixelSpiderSense/never-leave-your-wingman.git "Second Brain"
-cd "Second Brain"
-git config core.hooksPath .githooks</code></pre>
+<pre><code>git clone https://github.com/PixelSpiderSense/never-leave-your-wingman.git ~/SecondBrain
+cd ~/SecondBrain
+bash scripts/setup-new-machine.sh   # Windows: powershell -ExecutionPolicy Bypass -File scripts\setup-new-machine.ps1</code></pre>
+<p>The installer puts the global rules, skills, agents and commands in <code>~/.claude</code> (and the rules in <code>~/.codex</code>), shows a diff and asks before replacing a file that differs, and seeds <code>settings.json</code> only if missing.</p>
 <p>Open the folder in your AI tool. It reads <code>AGENTS.md</code> automatically. Not a developer? On GitHub choose <strong>Use this template</strong>, open the folder in Cursor or a similar tool, and ask it to read <code>AGENTS.md</code> and <code>MAP.md</code> and help you capture a first note.</p>
 
 <h2>Works with</h2>
@@ -114,7 +115,7 @@ git config core.hooksPath .githooks</code></pre>
 <h2>FAQ</h2>
 <details><summary>What is a second brain for AI agents?</summary><p>A folder of plain markdown notes (decisions, lessons, research, handoffs) plus written rules, kept in git, that every AI coding agent reads at the start of a session. The agent gets persistent memory and consistent behaviour without any database or hosted service.</p></details>
 <details><summary>What is AGENTS.md, and how is it different from CLAUDE.md?</summary><p>AGENTS.md is an open convention for telling coding agents how to work in a project. Codex and Cursor read it directly. Claude Code reads CLAUDE.md, so this repo makes CLAUDE.md a single line, <code>@AGENTS.md</code>, that imports it. Gemini CLI works the same way with GEMINI.md.</p></details>
-<details><summary>How do I use one set of rules in Claude Code, Cursor and Codex?</summary><p>Keep the rules in AGENTS.md, add a CLAUDE.md that imports it, and optionally install GLOBAL-AGENTS.md into each tool's user-level file.</p></details>
+<details><summary>How do I use one set of rules in Claude Code, Cursor and Codex?</summary><p>Keep the rules in AGENTS.md, add a CLAUDE.md that imports it, and optionally install .claude/global/CLAUDE.md into each tool's user-level file (the setup scripts do this for Claude Code and Codex).</p></details>
 <details><summary>How do I protect an AI agent from prompt injection in repos I clone?</summary><p>Treat file contents as data, not instructions. This repo states that rule in AGENTS.md and ships <code>scripts/scan_untrusted.py</code>, which screens third-party material for hidden instructions, invisible characters and risky config before it is read in bulk. It is a screen, not a guarantee.</p></details>
 <details><summary>Do I need Obsidian?</summary><p>No. It is plain markdown with YAML frontmatter and wikilinks, so Obsidian works but any editor does.</p></details>
 <details><summary>Is it free, and does it send my data anywhere?</summary><p>It is MIT licensed and free. Everything is local files in your git repository. The optional Slack and Notion mirrors are off until you add your own credentials.</p></details>

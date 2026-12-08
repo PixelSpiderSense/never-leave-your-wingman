@@ -13,7 +13,7 @@ version you used.
 
 - The scripts in `scripts/` (`scan_untrusted.py`, `check_staged_secrets.py`, `inbox_status.py`).
 - The pre-commit hook in `.githooks/`.
-- Rules in `AGENTS.md`, `GLOBAL-AGENTS.md` and `07-Prompts/prompt-defense.md` that fail to prevent
+- Rules in `AGENTS.md`, `.claude/global/CLAUDE.md` and `07-Prompts/prompt-defense.md` that fail to prevent
   a prompt-injection or secret-leak path they claim to cover.
 
 ## What to expect

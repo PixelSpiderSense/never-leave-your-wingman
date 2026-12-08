@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live diagram</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#ffffff;--ink:#1c2430;--muted:#5d6878;--line:#6b7686;--border:#d9dee6;--node:#ffffff;--accent:#0b7fd1;--err:#d13212;--r:8px;--head:system-ui,-apple-system,"Segoe UI",sans-serif;--tex:none}
+:root[data-theme=dark]{--bg:#0e131b;--panel:#161d28;--ink:#e8edf4;--muted:#9aa7b8;--line:#8493a6;--border:#2a3545;--node:#1b2431;--accent:#4db2ff;--err:#ff7a5c}
+:root[data-style=hand]{--bg:#f3ead8;--panel:#fbf5e8;--ink:#2b2a28;--muted:#6a645a;--line:#3a3835;--border:#d8ccb4;--node:#fbf5e8;--accent:#c8553d;--err:#b3261e;--r:10px;--head:"FourCueInk",system-ui,sans-serif}
+:root[data-style=hand][data-theme=dark]{--bg:#22262a;--panel:#2a2f34;--ink:#efe8d8;--muted:#b5ad9c;--line:#d8d0be;--border:#454b52;--node:#2a2f34;--accent:#f0a37f;--err:#ff8a75}
+:root[data-style=blueprint]{--bg:#e6eff9;--panel:#f3f8fd;--ink:#0f3557;--muted:#4a6d8f;--line:#1f5f99;--border:#b9d0e6;--node:#fafdff;--accent:#0077c2;--err:#c2371f;--r:0px;--head:"Cascadia Mono",Consolas,ui-monospace,monospace;--tex:linear-gradient(rgba(31,95,153,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(31,95,153,.10) 1px,transparent 1px)}
+:root[data-style=blueprint][data-theme=dark]{--bg:#081d33;--panel:#0b2744;--ink:#dbeeff;--muted:#8fb6d9;--line:#7fc4ff;--border:#1d466f;--node:#0f3154;--accent:#5fe0ff;--err:#ff9478;--tex:linear-gradient(rgba(127,196,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(127,196,255,.10) 1px,transparent 1px)}
+:root[data-style=editorial]{--bg:#efe9dd;--panel:#faf6ee;--ink:#1f1b16;--muted:#6b6257;--line:#3b352d;--border:#d9cfbd;--node:#fffdf8;--accent:#c2371f;--err:#a3200f;--r:3px;--head:Georgia,"Times New Roman",serif;--tex:linear-gradient(90deg,transparent 27px,rgba(194,55,31,.35) 27px,rgba(194,55,31,.35) 28px,transparent 28px)}
+:root[data-style=editorial][data-theme=dark]{--bg:#1b1612;--panel:#241e18;--ink:#efe7da;--muted:#b3a796;--line:#cfc4b2;--border:#40362b;--node:#2b241d;--accent:#ff7a59;--err:#ff9d85;--tex:linear-gradient(90deg,transparent 27px,rgba(255,122,89,.35) 27px,rgba(255,122,89,.35) 28px,transparent 28px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px}
+h1{font:600 19px/1.25 var(--head);margin:0}
+:root[data-style=hand] h1{font-weight:400;font-size:24px}
+.chip{display:inline-block;margin-left:10px;padding:2px 9px;border:1px solid var(--border);border-radius:99px;font:12px system-ui,sans-serif;color:var(--muted);vertical-align:middle}
+.tools,.play{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,select{font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,li:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:0 16px 20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);padding:12px 14px}
+.card h2{font:600 13px var(--head);margin:0 0 8px;color:var(--muted);letter-spacing:.02em}
+#answer{margin:0 16px 14px}
+#answer p{margin:0 0 6px;font:600 16px/1.4 var(--head)}
+#answer ul{margin:0;padding-left:20px}
+.stage{padding:0;overflow:auto;background-color:var(--panel);background-image:var(--tex);background-size:24px 24px}
+:root[data-style=editorial] .stage{background-size:100% 100%}
+.stage svg{display:block;width:100%;height:auto;min-width:720px}
+#legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#legend button{display:flex;align-items:center;gap:6px;padding:4px 9px;font-size:12.5px}
+#legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+#legend b{color:var(--muted);font-weight:500}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.play{margin-bottom:8px}
+#bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:8px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--accent)}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+li{display:flex;gap:8px;padding:6px 8px;border-radius:var(--r);cursor:pointer}
+li:hover{background:var(--bg)}
+li[aria-current=true]{background:var(--bg);box-shadow:inset 3px 0 0 var(--accent)}
+li.out{display:none}
+li b{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.4em}
+#detail p{margin:0 0 6px;overflow-wrap:anywhere}
+#detail .src,#detail .cap{color:var(--muted);font-size:12.5px}
+#detail .cap{color:var(--accent);font-weight:600}
+#detail table{border-collapse:collapse;font-size:12.5px;width:100%}
+#detail td{padding:2px 6px 2px 0;border-bottom:1px solid var(--border)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+@media print{
+  :root,:root[data-theme],:root[data-style]{--bg:#fff;--panel:#fff;--ink:#111;--muted:#444;--line:#444;--border:#bbb;--node:#fff;--tex:none}
+  .tools,.play,#bar,#legend{display:none}
+  main{grid-template-columns:1fr}
+  .stage{overflow:visible}.stage svg{min-width:0}
+  .card{break-inside:avoid}
+  #flow,#badges{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="title"></span><span id="evidence" class="chip" hidden></span></h1>
+  <div class="tools">
+    <button id="theme" title="Switch light and dark">Dark</button>
+    <select id="style" title="Visual style" aria-label="Visual style">
+      <option value="tech">Technical</option>
+      <option value="hand">Hand-drawn</option>
+      <option value="blueprint">Blueprint</option>
+      <option value="editorial">Editorial</option>
+    </select>
+    <button id="live" aria-pressed="true" title="Moving traces on or off">Live</button>
+    <button id="svg">Save SVG</button>
+    <button id="png">Save PNG</button>
+  </div>
+</header>
+<section class="card" id="answer" hidden></section>
+<main>
+  <div>
+    <div class="card stage" id="stage"></div>
+    <div id="legend" aria-label="Kinds in this diagram; click one to light it"></div>
+  </div>
+  <aside>
+    <div class="card" id="walk">
+      <h2>Walk through</h2>
+      <div class="play">
+        <select id="chapter" aria-label="Chapter" hidden></select>
+        <button id="prev" aria-label="Previous step">Back</button>
+        <button id="play">Play</button>
+        <button id="next" aria-label="Next step">Next</button>
+        <button id="all">Show all</button>
+      </div>
+      <div id="bar"><i></i></div>
+      <ol id="steps"></ol>
+    </div>
+    <div class="card" id="detail"></div>
+  </aside>
+</main>
+<script>
+/* This file is a template. scripts/build_live.py lays a spec out, checks it and writes the finished
+   scene between the two markers below. Do not write a scene by hand. */
+const S = /*SPEC-START*/{"title":"Template: build a page with scripts/build_live.py","size":[640,120],"groups":[],"decor":[{"t":"text","x":320,"y":64,"text":"Nothing to draw yet. Run build_live.py on a spec.","cls":"hdr","anchor":"middle"}],"nodes":[],"edges":[],"steps":[],"chapters":[],"legend":[]}/*SPEC-END*/;
+const FONT = "/*FONT_B64*/";
+
+const NS = "http://www.w3.org/2000/svg", root = document.documentElement, $ = id => document.getElementById(id);
+const el = (tag, attrs, parent, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const html = (tag, parent, text, cls) => {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const [W, H] = S.size;
+const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": S.title});
+el("style", {}, svg, `
+@font-face{font-family:"FourCueInk";src:url(data:font/ttf;base64,${FONT}) format("truetype")}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.bg{fill:none}
+.grp rect{fill:none;stroke-width:1.4;rx:var(--r)}
+.grp text{font-size:11px;font-weight:600;font-family:var(--head)}
+.k-cloud rect{stroke:var(--ink)}.k-cloud text{fill:var(--ink)}
+.k-region rect{stroke:#00a4a6;stroke-dasharray:6 4}.k-region text{fill:#0d8f91}
+.k-vpc rect{stroke:#8c4fff}.k-vpc text{fill:#8c4fff}
+.k-subnet rect{stroke:#3d9a2a}.k-subnet text{fill:#3d9a2a}
+.k-plain rect,.k-domain rect{stroke:var(--line);stroke-dasharray:4 4}.k-plain text,.k-domain text{fill:var(--muted)}
+.k-lane rect{stroke:var(--border);fill:var(--bg);fill-opacity:.45}.k-lane text{fill:var(--muted)}
+.d-hdr{font-size:12px;font-weight:600;fill:var(--muted);font-family:var(--head)}
+.d-tick{font-size:10px;fill:var(--muted)}
+.d-grid{stroke:var(--border);stroke-width:1}
+.d-sep{stroke:var(--border);stroke-width:1;stroke-dasharray:2 5}
+.node{cursor:pointer}
+.node .box{fill:var(--node);stroke:var(--line);stroke-width:1.2;rx:var(--r)}
+.node .fin{fill:none;stroke:var(--line);stroke-width:1;rx:var(--r)}
+.node .l{font-size:12px;font-weight:600;fill:var(--ink);font-family:var(--head)}
+.node .s,.node .ty{font-size:10px;fill:var(--muted)}
+.node .col{font-size:10.5px;fill:var(--ink)}.node .col.pk{font-weight:700}
+.node .key{font-size:8px;font-weight:700;fill:var(--accent)}
+.node .rule{stroke:var(--border);stroke-width:1}
+.node .brk{fill:none;stroke-width:1.6}
+.node .dur{font-size:10px;fill:var(--muted)}
+.edge .base{fill:none;stroke:var(--line);stroke-width:1.5}
+.edge .mk{fill:none;stroke:var(--line);stroke-width:1.5}
+.edge .ah{fill:var(--line)}
+.edge.async .base{stroke-dasharray:5 4}
+.edge.error .base{stroke:var(--err);stroke-dasharray:5 4}.edge.error .ah{fill:var(--err)}
+.edge text{font-size:10.5px;fill:var(--muted)}
+.edge .lb{fill:var(--panel);rx:3px}
+.comet{fill:none;stroke:var(--accent);stroke-linecap:round;opacity:0}
+.comet.h{stroke-width:3.2}.comet.t{stroke-width:2.2}
+.error .comet,.error.rip{stroke:var(--err)}
+.rip{fill:none;stroke:var(--accent);stroke-width:1.6;opacity:0}
+.still #flow{display:none}
+.edge.on .base{stroke:var(--accent);stroke-width:2.4}.edge.on .ah{fill:var(--accent)}.edge.on .mk{stroke:var(--accent)}
+.edge.on.error .base{stroke:var(--err)}.edge.on.error .ah{fill:var(--err)}
+.edge.on text{fill:var(--ink);font-weight:600}
+.node.on .box{stroke:var(--accent);stroke-width:2.4}
+.focus .dim{opacity:.14}.focus .past{opacity:.62}.focus .next{opacity:.4}
+.badge circle{fill:var(--accent)}.badge text{font-size:10px;font-weight:700;fill:var(--panel)}
+.st-added .box{stroke:#2e9b3a;stroke-width:2.2}.st-changed .box{stroke:#c98a00;stroke-width:2.2}
+.st-removed{opacity:.45}.st-removed .box,.st-removed .base{stroke-dasharray:5 4}
+.st-added .base{stroke:#2e9b3a;stroke-width:2.2}.st-added .ah{fill:#2e9b3a}
+.stm{font-size:13px;font-weight:700}.stm.a{fill:#2e9b3a}.stm.c{fill:#c98a00}.stm.r{fill:var(--err)}
+.hand .wob{filter:url(#wobble)}
+.hand .grp text,.hand .node .l{font-weight:400;font-size:13px}
+.hand .node .box{stroke-width:1.6}
+`);
+const defs = el("defs", {}, svg);
+const flt = el("filter", {id: "wobble", filterUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H}, defs);
+el("feTurbulence", {type: "fractalNoise", baseFrequency: "0.035", numOctaves: 2, seed: 4, result: "n"}, flt);
+el("feDisplacementMap", {in: "SourceGraphic", in2: "n", scale: 3.2}, flt);
+
+const bgRect = el("rect", {class: "bg", width: W, height: H}, svg);
+const gGroups = el("g", {class: "wob"}, svg), gGroupText = el("g", {}, svg), gDecor = el("g", {}, svg);
+const gEdges = el("g", {class: "wob"}, svg), gFlow = el("g", {id: "flow"}, svg);
+const gBoxes = el("g", {class: "wob"}, svg), gText = el("g", {}, svg), gEdgeText = el("g", {}, svg), gBadges = el("g", {id: "badges"}, svg);
+const parts = {}, fits = [];
+const add = (id, e) => ((parts[id] = parts[id] || []).push(e), e);
+const TYPE = {external:"#7d8998", compute:"#ed7100", database:"#c925d1", storage:"#7aa116", management:"#e7157b", app:"#0b7fd1",
+  active:"#0b7fd1", waiting:"#c98a00", decision:"#8c4fff", success:"#2e9b3a", failure:"#d13212", table:"#0b7fd1"};
+const colour = n => n.color || TYPE[n.type] || TYPE.app;
+const byId = {};
+S.nodes.forEach(n => byId[n.id] = n);
+
+for (const g of S.groups) {
+  const [x, y, w, h] = g.box, k = "grp k-" + (g.kind || "plain");
+  el("rect", {x, y, width: w, height: h}, el("g", {class: k}, gGroups));
+  fits.push([el("text", {x: x + 10, y: y + 16}, el("g", {class: k}, gGroupText), g.label), w - 18]);
+}
+for (const d of S.decor || []) {
+  if (d.t === "line") el("line", {x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, class: "d-" + d.cls}, gDecor);
+  else el("text", {x: d.x, y: d.y, class: "d-" + d.cls, "text-anchor": d.anchor || "start"}, gDecor, d.text);
+}
+for (const n of S.nodes) {
+  const [x, y, w, h] = n.box, st = n.state ? " st-" + n.state : "";
+  const a = add(n.id, el("g", {class: "node" + st}, gBoxes));
+  const b = add(n.id, el("g", {class: "node" + st, tabindex: 0, role: "button", "aria-label": n.label}, gText));
+  if (n.shape === "bar") {
+    if (n.bracket) el("rect", {class: "brk", x, y: y + 3, width: Math.max(w, 2), height: h - 6, stroke: colour(n), "stroke-dasharray": n.open ? "4 3" : "none"}, a);
+    else el("rect", {x, y, width: Math.max(w, 2), height: h, rx: 2, fill: colour(n), "fill-opacity": n.open ? .35 : .9}, a);
+    el("rect", {x: n.labelX, y: y - 4, width: x + w - n.labelX + 70, height: h + 8, fill: "transparent"}, b);
+    fits.push([el("text", {class: "l", x: n.labelX + (n.depth || 0) * 12, y: y + h / 2 + 4}, b, n.label), x - n.labelX - (n.depth || 0) * 12 - 8]);
+    el("text", {class: "dur", x: x + Math.max(w, 2) + 6, y: y + h / 2 + 3.5}, b, n.dur);
+  } else {
+    el("rect", {class: "box", x, y, width: w, height: h}, a);
+    if (n.final) el("rect", {class: "fin", x: x + 3, y: y + 3, width: w - 6, height: h - 6}, a);
+    el("rect", {x, y, width: w, height: h, fill: "transparent"}, b);
+    if (n.rows) {
+      el("rect", {x: x + 1, y: y + 1, width: w - 2, height: 4, fill: colour(n)}, a);
+      el("line", {class: "rule", x1: x, y1: y + 28, x2: x + w, y2: y + 28}, a);
+      fits.push([el("text", {class: "l", x: x + 10, y: y + 19}, b, n.label), w - 20]);
+      n.rows.forEach((r, i) => {
+        const ry = y + 28 + 20 * i + 15, keys = [].concat(r.key || []);
+        if (keys.length) el("text", {class: "key", x: x + 8, y: ry - 1}, b, keys.join(" ").toUpperCase());
+        el("text", {class: "col" + (keys.includes("pk") ? " pk" : ""), x: x + 34 + (keys.length > 1 ? 12 : 0), y: ry}, b, r.name);
+        el("text", {class: "ty", x: x + w - 8, y: ry, "text-anchor": "end"}, b, r.type || "");
+      });
+    } else {
+      el("rect", {x: x + 1, y: y + 8, width: 4, height: h - 16, rx: 2, fill: colour(n)}, a);
+      fits.push([el("text", {class: "l", x: x + w / 2 + 2, y: y + (n.sub ? h / 2 - 3 : h / 2 + 4), "text-anchor": "middle"}, b, n.label), w - 16]);
+      if (n.sub) fits.push([el("text", {class: "s", x: x + w / 2 + 2, y: y + h / 2 + 12, "text-anchor": "middle"}, b, n.sub), w - 16]);
+    }
+    if (n.state) el("text", {class: "stm " + n.state[0], x: x - 4, y: y - 4, "text-anchor": "end"}, b, {added: "+", changed: "~", removed: "−"}[n.state]);
+  }
+  b.addEventListener("click", ev => { ev.stopPropagation(); showNode(n); });
+  b.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showNode(n); } });
+}
+// A corner is rounded only where both of its legs are long enough to carry the curve.
+function pathOf(p) {
+  let d = `M${p[0][0]} ${p[0][1]}`;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], c = p[i + 1];
+    if (!c) { d += `L${b[0]} ${b[1]}`; break; }
+    const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(7, l1 / 2, l2 / 2);
+    const p1 = [b[0] - (b[0] - a[0]) / l1 * r, b[1] - (b[1] - a[1]) / l1 * r], p2 = [b[0] + (c[0] - b[0]) / l2 * r, b[1] + (c[1] - b[1]) / l2 * r];
+    d += `L${p1[0]} ${p1[1]}Q${b[0]} ${b[1]} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+function mark(g, kind, tip, from) {          // arrowhead, or a one / many end mark for table relationships
+  const L = Math.hypot(tip[0] - from[0], tip[1] - from[1]) || 1, ux = (tip[0] - from[0]) / L, uy = (tip[1] - from[1]) / L, nx = -uy, ny = ux;
+  const at = (d, s) => `${tip[0] - ux * d + nx * s} ${tip[1] - uy * d + ny * s}`;
+  if (kind === "one") el("path", {class: "mk", d: `M${at(8, 6)}L${at(8, -6)}`}, g);
+  else if (kind === "many") el("path", {class: "mk", d: `M${at(11, 0)}L${at(0, 6)}M${at(11, 0)}L${at(0, -6)}`}, g);
+  else if (kind !== "none") el("path", {class: "ah", d: `M${at(0, 0)}L${at(9, 4.2)}L${at(9, -4.2)}z`}, g);
+}
+for (const e of S.edges) {
+  const cls = "edge " + (e.kind || "main") + (e.state ? " st-" + e.state : ""), p = e.pts, d = pathOf(p);
+  const g = add(e.id, el("g", {class: cls}, gEdges));
+  el("path", {class: "base", d}, g);
+  mark(g, e.endMark || "arrow", p[p.length - 1], p[p.length - 2]);
+  if (e.startMark) mark(g, e.startMark, p[0], p[1]);
+  const fg = add(e.id, el("g", {class: cls}, gFlow));
+  e._tail = el("path", {class: "comet t", d}, fg);
+  e._head = el("path", {class: "comet h", d}, fg);
+  e._rip = el("circle", {class: "rip", cx: p[p.length - 1][0], cy: p[p.length - 1][1], r: 3}, fg);
+  if (e.label && e.labelAt) {
+    const tg = add(e.id, el("g", {class: cls}, gEdgeText));
+    const lb = el("rect", {class: "lb"}, tg), t = el("text", {x: e.labelAt[0], y: e.labelAt[1] + 3.5, "text-anchor": "middle"}, tg, e.label);
+    e._label = [lb, t];
+  }
+}
+$("stage").appendChild(svg);
+function fit() {
+  for (const [t, max] of fits) {
+    t.removeAttribute("textLength");
+    if (max > 20 && t.getComputedTextLength() > max) { t.setAttribute("textLength", max); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); }
+  }
+  for (const e of S.edges) if (e._label) {
+    const bb = e._label[1].getBBox();
+    for (const [k, v] of Object.entries({x: bb.x - 4, y: bb.y - 1, width: bb.width + 8, height: bb.height + 2})) e._label[0].setAttribute(k, v);
+  }
+}
+fit();
+document.fonts.ready.then(fit);
+S.edges.forEach(e => { e._len = e._head.getTotalLength(); });
+
+// ---- motion: a signal leaves each box only after it has arrived there, so the flow reads as cause and effect ----
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let wantLive = true, anims = [];
+try { wantLive = localStorage.getItem("live-diagram-motion") !== "still"; } catch (_) {}
+const isLive = () => wantLive && !reduce.matches && !document.hidden;
+function relay(list) {
+  const arr = {}, hasIn = new Set(list.map(e => e.to));
+  list.forEach(e => { e._tr = Math.min(1.5, Math.max(.42, e._len / 280)); e._s = null; if (!hasIn.has(e.from)) arr[e.from] = 0; });
+  for (let guard = 0; guard < list.length + 2; guard++) {
+    let moved = false;
+    for (const e of list) if (arr[e.from] != null) {
+      const s = arr[e.from] + .1;
+      if (e._s == null || s < e._s) { e._s = s; moved = true; }
+      if (arr[e.to] == null || e._s + e._tr < arr[e.to]) { arr[e.to] = e._s + e._tr; moved = true; }
+    }
+    if (!moved) { const stuck = list.find(e => e._s == null); if (!stuck) break; arr[stuck.from] = 0; }   // a loop: start it somewhere
+  }
+  let span = Math.max(0, ...list.map(e => e._s + e._tr));
+  const k = span > 9 ? 9 / span : 1;
+  list.forEach(e => { e._s *= k; e._tr = Math.max(.3, e._tr * k); });
+  span *= k;
+  return Math.max(3.2, span + 1.5) * 1000;
+}
+function runMotion() {
+  anims.forEach(a => a.cancel()); anims = [];
+  svg.classList.toggle("still", !isLive());
+  if (!isLive()) return;
+  const focused = svg.classList.contains("focus");
+  const list = S.edges.filter(e => e.state !== "removed" && (!focused || parts[e.id][0].classList.contains("on")));
+  if (!list.length) return;
+  const loop = relay(list);
+  for (const e of list) {
+    const a = e._s * 1000 / loop, b = (e._s + e._tr) * 1000 / loop, L = e._len;
+    for (const [node, dash, peak] of [[e._tail, 34, .35], [e._head, 9, 1]]) {
+      node.setAttribute("stroke-dasharray", `${dash} ${L + dash + 20}`);
+      anims.push(node.animate([
+        {strokeDashoffset: dash, opacity: 0, offset: 0}, {strokeDashoffset: dash, opacity: 0, offset: a},
+        {strokeDashoffset: dash, opacity: peak, offset: Math.min(a + .001, b)}, {strokeDashoffset: -L, opacity: peak, offset: b},
+        {strokeDashoffset: -L, opacity: 0, offset: Math.min(b + .001, 1)}, {strokeDashoffset: -L, opacity: 0, offset: 1}
+      ], {duration: loop, iterations: Infinity}));
+    }
+    const c = Math.min(b + 450 / loop, 1);
+    anims.push(e._rip.animate([
+      {r: 2, opacity: 0, offset: 0}, {r: 2, opacity: 0, offset: b}, {r: 3, opacity: .8, offset: Math.min(b + .001, c)},
+      {r: 10, opacity: 0, offset: c}, {r: 10, opacity: 0, offset: 1}
+    ], {duration: loop, iterations: Infinity}));
+  }
+}
+document.addEventListener("visibilitychange", runMotion);
+reduce.addEventListener("change", () => { syncLive(); runMotion(); });
+function syncLive() {
+  const b = $("live");
+  b.disabled = reduce.matches;
+  b.setAttribute("aria-pressed", wantLive && !reduce.matches);
+  b.textContent = wantLive && !reduce.matches ? "Live" : "Still";
+  b.title = reduce.matches ? "Motion is off because this device asks for reduced motion" : "Moving traces on or off";
+}
+$("live").onclick = () => {
+  wantLive = !wantLive;
+  try { localStorage.setItem("live-diagram-motion", wantLive ? "live" : "still"); } catch (_) {}
+  syncLive(); runMotion();
+};
+
+// ---- light things up: on (current), next, past, dim ----
+const detail = $("detail"), stepsEl = $("steps");
+function light(on, next, past) {
+  on = new Set(on); next = new Set(next || []); past = new Set(past || []);
+  const any = on.size > 0;
+  svg.classList.toggle("focus", any);
+  for (const id in parts) for (const p of parts[id]) {
+    p.classList.toggle("on", on.has(id));
+    p.classList.toggle("next", any && !on.has(id) && next.has(id));
+    p.classList.toggle("past", any && !on.has(id) && !next.has(id) && past.has(id));
+    p.classList.toggle("dim", any && !on.has(id) && !next.has(id) && !past.has(id));
+  }
+  gBadges.replaceChildren();
+  runMotion();
+}
+function setDetail(title, build) {
+  detail.replaceChildren();
+  html("h2", detail, title);
+  build && build(detail);
+}
+const idle = () => setDetail("Details", d => html("p", d, S.nodes.length ? "Pick a step, or click any box in the diagram." : "", "src"));
+const stepIds = s => { const ids = new Set([...(s.edges || []), ...(s.nodes || [])]); (s.edges || []).forEach(id => { const e = S.edges.find(x => x.id === id); ids.add(e.from); ids.add(e.to); }); return [...ids]; };
+
+// ---- walk-through: chapters, play with a progress bar that pauses and resumes where it was ----
+let order = S.steps.map((_, i) => i), pos = -1, timer = null;
+const barFill = $("bar").firstElementChild;
+function setPos(p) {
+  pos = p;
+  const i = p < 0 ? -1 : order[p];
+  [...stepsEl.children].forEach((li, k) => li.setAttribute("aria-current", k === i));
+  if (i < 0) { light([]); idle(); history.replaceState(null, "", location.pathname + location.search); return; }
+  const s = S.steps[i];
+  light(stepIds(s), p + 1 < order.length ? stepIds(S.steps[order[p + 1]]) : [], order.slice(0, p).flatMap(k => stepIds(S.steps[k])));
+  setDetail(`Step ${p + 1} of ${order.length}: ${s.title}`, d => {
+    const cap = (s.edges || []).slice(0, 3).map(id => { const e = S.edges.find(x => x.id === id); return `${byId[e.from].label} → ${byId[e.to].label}`; }).join("  ·  ");
+    if (cap) html("p", d, cap, "cap");
+    html("p", d, s.text);
+    if (s.source) html("p", d, "Source: " + s.source, "src");
+    if (p + 1 < order.length) html("p", d, "Next: " + S.steps[order[p + 1]].title, "src");
+  });
+  history.replaceState(null, "", "#step=" + (i + 1));
+}
+const DWELL = 3200;
+let mode = "idle", elapsed = 0, since = 0;                 // idle, playing or paused; pause keeps the time already spent on a step
+function paintBar(run) {
+  barFill.style.transition = "none";
+  barFill.style.width = (elapsed / DWELL * 100) + "%";
+  if (run) requestAnimationFrame(() => { barFill.style.transition = `width ${DWELL - elapsed}ms linear`; barFill.style.width = "100%"; });
+}
+function stop() { clearTimeout(timer); timer = null; mode = "idle"; elapsed = 0; paintBar(false); $("play").textContent = "Play"; }
+function dwell() {
+  mode = "playing"; since = performance.now(); $("play").textContent = "Pause"; paintBar(true);
+  timer = setTimeout(() => { if (pos + 1 >= order.length) { stop(); return; } elapsed = 0; setPos(pos + 1); dwell(); }, DWELL - elapsed);
+}
+$("play").onclick = () => {
+  if (!order.length) return;
+  if (mode === "playing") { clearTimeout(timer); elapsed += performance.now() - since; mode = "paused"; paintBar(false); $("play").textContent = "Resume"; return; }
+  if (mode === "idle") { elapsed = 0; setPos(pos + 1 >= order.length || pos < 0 ? 0 : pos + 1); }
+  dwell();
+};
+$("next").onclick = () => { if (order.length) { stop(); setPos((pos + 1) % order.length); } };
+$("prev").onclick = () => { if (order.length) { stop(); setPos((pos - 1 + order.length) % order.length); } };
+$("all").onclick = () => { stop(); setPos(-1); };
+S.steps.forEach((s, i) => {
+  const li = html("li", stepsEl); li.tabIndex = 0;
+  html("b", li, i + 1); html("span", li, s.title);
+  const go = () => { stop(); const p = order.indexOf(i); if (p >= 0) setPos(p); };
+  li.addEventListener("click", go);
+  li.addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
+});
+const chapterSel = $("chapter");
+function setChapter(c) {
+  stop();
+  order = c < 0 ? S.steps.map((_, i) => i) : S.chapters[c].steps.map(n => n - 1);
+  [...stepsEl.children].forEach((li, k) => li.classList.toggle("out", !order.includes(k)));
+  setPos(-1);
+}
+if ((S.chapters || []).length) {
+  chapterSel.hidden = false;
+  chapterSel.add(new Option("All steps", -1));
+  S.chapters.forEach((c, i) => chapterSel.add(new Option(c.title, i)));
+  chapterSel.onchange = () => setChapter(+chapterSel.value);
+}
+if (!S.steps.length) $("walk").hidden = true;
+
+// ---- one box: what it touches, and what feeds it or depends on it ----
+function reach(n, forward) {
+  const depth = {[n.id]: 0}, es = [];
+  let front = [n.id];
+  while (front.length) {
+    const nextFront = [];
+    for (const id of front) for (const e of S.edges) {
+      const a = forward ? e.from : e.to, b = forward ? e.to : e.from;
+      if (a !== id || e.state === "removed") continue;
+      es.push(e.id);
+      if (depth[b] == null) { depth[b] = depth[id] + 1; nextFront.push(b); }
+    }
+    front = nextFront;
+  }
+  return {depth, edges: [...new Set(es)]};
+}
+function showNode(n) {
+  stop(); pos = -1;
+  [...stepsEl.children].forEach(li => li.setAttribute("aria-current", false));
+  const es = S.edges.filter(e => e.from === n.id || e.to === n.id);
+  light([n.id, ...es.map(e => e.id), ...es.flatMap(e => [e.from, e.to])]);
+  const up = reach(n, false), down = reach(n, true);
+  setDetail(n.label, d => {
+    if (n.sub) html("p", d, n.sub, "src");
+    if (n.purpose) html("p", d, n.purpose);
+    if (n.rows) {
+      const t = html("table", d);
+      n.rows.forEach(r => { const tr = html("tr", t); html("td", tr, [].concat(r.key || []).join(" ").toUpperCase()); html("td", tr, r.name); html("td", tr, r.type || ""); html("td", tr, r.references ? "→ " + r.references : ""); });
+    }
+    if (n.source) html("p", d, "Source: " + n.source, "src");
+    const row = html("div", d, null, "play"), out = html("p", d, "", "src");
+    for (const [label, r] of [["What feeds this", up], ["What this affects", down]]) {
+      const b = html("button", row, label);
+      b.disabled = r.edges.length === 0;
+      b.onclick = () => {
+        light([...Object.keys(r.depth), ...r.edges]);
+        const hops = Math.max(...Object.values(r.depth));
+        out.textContent = `${Object.keys(r.depth).length - 1} boxes, ${r.edges.length} links, up to ${hops} hop${hops === 1 ? "" : "s"} away. Numbers on the diagram are hops.`;
+        for (const [id, k] of Object.entries(r.depth)) if (k > 0) {
+          const [x, y, w] = byId[id].box, g = el("g", {class: "badge"}, gBadges);
+          el("circle", {cx: x + w - 2, cy: y + 2, r: 8}, g); el("text", {x: x + w - 2, y: y + 5.5, "text-anchor": "middle"}, g, k);
+        }
+      };
+    }
+  });
+}
+svg.addEventListener("click", () => { stop(); setPos(-1); });
+
+// ---- legend: only the kinds present; click one to light it and what it touches ----
+let legendOn = null;
+for (const k of S.legend || []) {
+  const b = html("button", $("legend"));
+  html("i", b).style.background = k.color || TYPE[k.type] || TYPE.app;
+  html("span", b, k.label); html("b", b, k.count);
+  b.onclick = () => {
+    stop(); pos = -1;
+    [...$("legend").children].forEach(x => x.setAttribute("aria-pressed", false));
+    if (legendOn === k.type) { legendOn = null; setPos(-1); return; }
+    legendOn = k.type; b.setAttribute("aria-pressed", true);
+    const ns = S.nodes.filter(n => n.type === k.type).map(n => n.id), es = S.edges.filter(e => ns.includes(e.from) || ns.includes(e.to));
+    light([...ns, ...es.map(e => e.id)], [], es.flatMap(e => [e.from, e.to]));
+    setDetail(k.label, d => html("p", d, `${ns.length} in this diagram, touching ${es.length} link${es.length === 1 ? "" : "s"}.`, "src"));
+  };
+}
+
+// ---- header, answer card, modes ----
+$("title").textContent = document.title = S.title;
+if (S.evidence) { $("evidence").hidden = false; $("evidence").textContent = S.evidence === "measured" ? "Measured values" : "Illustrative values, not measured"; }
+if (S.answer) {
+  const a = $("answer"); a.hidden = false;
+  html("p", a, S.answer.conclusion);
+  const ul = html("ul", a); (S.answer.reasons || []).forEach(r => html("li", ul, r));
+}
+const themeBtn = $("theme"), styleSel = $("style");
+function setTheme(t) { root.dataset.theme = t; themeBtn.textContent = t === "dark" ? "Light" : "Dark"; }
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+themeBtn.onclick = () => setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+styleSel.onchange = () => {
+  root.dataset.style = styleSel.value;
+  svg.classList.toggle("hand", styleSel.value === "hand");
+  document.fonts.load('14px "FourCueInk"').then(fit, fit);
+  requestAnimationFrame(fit);
+};
+const q = new URLSearchParams(location.hash.slice(1));
+if (q.get("theme") === "dark" || q.get("theme") === "light") setTheme(q.get("theme"));
+if ([...styleSel.options].some(o => o.value === q.get("style"))) { styleSel.value = q.get("style"); styleSel.onchange(); }
+if (q.get("chapter") && S.chapters[+q.get("chapter") - 1]) { chapterSel.value = +q.get("chapter") - 1; setChapter(+q.get("chapter") - 1); }
+syncLive(); idle(); runMotion();
+if (+q.get("step") >= 1 && order.includes(+q.get("step") - 1)) setPos(order.indexOf(+q.get("step") - 1));
+
+// ---- export: a clean copy, with no highlights or motion, that carries its own colours ----
+function standalone() {
+  const c = svg.cloneNode(true), cs = getComputedStyle(root);
+  c.querySelector("#flow").remove(); c.querySelector("#badges").remove();
+  c.classList.remove("focus", "still");
+  c.querySelectorAll(".on,.dim,.past,.next").forEach(e => e.classList.remove("on", "dim", "past", "next"));
+  c.querySelector(".bg").setAttribute("style", "fill:" + cs.getPropertyValue("--panel").trim());
+  c.setAttribute("xmlns", NS); c.setAttribute("width", W); c.setAttribute("height", H);
+  c.setAttribute("style", ["bg", "panel", "ink", "muted", "line", "border", "node", "accent", "err", "r", "head"].map(v => `--${v}:${cs.getPropertyValue("--" + v).trim()}`).join(";"));
+  return new XMLSerializer().serializeToString(c);
+}
+function save(blob, ext) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = S.title.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() + ext;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$("svg").onclick = () => save(new Blob([standalone()], {type: "image/svg+xml"}), ".svg");
+$("png").onclick = () => {
+  const k = Math.max(1, Math.min(3, Math.sqrt(16e6 / (W * H))));
+  const img = new Image(), url = URL.createObjectURL(new Blob([standalone()], {type: "image/svg+xml"}));
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url); c.toBlob(b => save(b, ".png"));
+  };
+  img.src = url;
+};
+</script>
+</body>
+</html>
